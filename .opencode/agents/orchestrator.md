@@ -1,6 +1,6 @@
 ---
 description: Roteador de pedidos vagos, ambíguos ou multi-domínio para bots Microsoft Teams. Analisa o pedido, identifica domínios envolvidos e delega para o agent correto.
-mode: subagent
+mode: primary
 permission:
   edit: deny
   bash: ask
