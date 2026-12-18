@@ -1,5 +1,5 @@
-import "../proxy";
-import app from "./app";
+import "./proxy";
+import app from "./bot/app";
 
 // Start the application
 (async () => {

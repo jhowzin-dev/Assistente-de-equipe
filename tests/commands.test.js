@@ -3,13 +3,14 @@ const assert = require("node:assert/strict");
 
 const {
   MOCK_UPDATED_AT,
+  STATUS_SERVICOS,
   TAREFAS,
   buildStatusCard,
   buildTarefasCard,
   normalizeText,
   parseCommand,
   routeCommand,
-} = require("../dist/src/commands.js");
+} = require("../dist/src/commands/index.js");
 
 const manifest = require("../appPackage/manifest.json");
 
@@ -160,7 +161,7 @@ test("/tarefas retorna card com fallback textual", () => {
 });
 
 test("buildTarefasCard é serializável e mantém ação", () => {
-  const card = buildTarefasCard();
+  const card = buildTarefasCard(TAREFAS);
 
   assert.doesNotThrow(() => JSON.stringify(card));
   assert.equal(card.actions[0].type, "Action.OpenUrl");
@@ -168,7 +169,7 @@ test("buildTarefasCard é serializável e mantém ação", () => {
 });
 
 test("buildStatusCard é serializável e lista os serviços", () => {
-  const card = buildStatusCard();
+  const card = buildStatusCard(STATUS_SERVICOS);
 
   assert.doesNotThrow(() => JSON.stringify(card));
   const container = card.body.find((item) => item.id === "servicos");
