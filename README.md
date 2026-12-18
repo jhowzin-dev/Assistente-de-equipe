@@ -1,483 +1,309 @@
 <div align="center">
 
-<img src="./img/logo.svg" alt="Assistente de Equipe" width="140" />
+<img src="./img/logo.svg" alt="OpsChat" width="140" />
 
-# Assistente de Equipe
+# OpsChat
 
-> Bot para **Microsoft Teams** com estado por conversa, comandos de diagnóstico e base preparada para IA, automações e integração com dados da organização.
-> Construído com **Microsoft 365 Agents Toolkit** e **Teams SDK v2**.
+### Status operacional no Microsoft Teams — sem sair do chat
 
-![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-ready-3178C6?logo=typescript&logoColor=white)
-![Teams SDK](https://img.shields.io/badge/Teams%20SDK-v2-6264A7)
-![Agents Toolkit](https://img.shields.io/badge/Agents%20Toolkit-%E2%89%A5%205.0-0078D4)
-![Template](https://img.shields.io/badge/Template-Basic%20Bot-555555)
-![Status](https://img.shields.io/badge/Status-em%20evolu%C3%A7%C3%A3o-F59E0B)
+Bot nativo para times de engenharia. Consultas de tarefas, saúde de serviços, deploys, documentação e incidentes em um único lugar.
+
+<br/>
+
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Teams SDK](https://img.shields.io/badge/Teams%20SDK-v2-6264A7?style=flat-square)
+![Agents Toolkit](https://img.shields.io/badge/M365%20Agents%20Toolkit-ready-0078D4?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)
+
+<br/>
+
+**[Começar em 2 minutos](#instalação-e-execução)** · **[Comandos](#comandos)** · **[Arquitetura](#arquitetura)**
 
 </div>
 
-<!-- VALIDAR: conferir a versão do Teams SDK v2 e do TypeScript no package.json. -->
+---
+
+## O problema
+
+Times de engenharia perdem tempo alternando entre Planner, Azure DevOps, Monitor, documentação e ferramentas de incidentes só para obter status operacional rápido.
+
+Cada troca de contexto custa foco. Cada ferramenta a mais aumenta o atrito do dia a dia.
+
+## A solução
+
+**OpsChat** concentra as consultas operacionais dentro do Microsoft Teams — no mesmo lugar em que o time já está conversando.
+
+Um comando. Uma resposta clara. Fonte explícita. Sem sair do chat.
+
+| Antes | Com OpsChat |
+| --- | --- |
+| Abrir várias ferramentas para ver tarefas, status e deploys | Comandos padronizados no chat do Teams |
+| Perder contexto entre mensagens e conversas | Estado isolado por conversa |
+| Informação espalhada e inconsistente | Interface unificada com respostas estruturadas |
+| Começar um bot Teams do zero é lento | Base pronta com Playground, debug e estrutura extensível |
 
 ---
 
-## Índice
+## Para quem é
 
-- [Assistente de Equipe](#assistente-de-equipe)
-  - [Índice](#índice)
-  - [1. Visão geral](#1-visão-geral)
-    - [Objetivo de negócio](#objetivo-de-negócio)
-    - [Problemas que resolve](#problemas-que-resolve)
-    - [Personas](#personas)
-  - [2. Principais funcionalidades](#2-principais-funcionalidades)
-    - [Conversação](#conversação)
-    - [Comandos de diagnóstico](#comandos-de-diagnóstico)
-    - [Desenvolvimento](#desenvolvimento)
-  - [3. Arquitetura da solução](#3-arquitetura-da-solução)
-    - [Responsabilidades internas](#responsabilidades-internas)
-  - [4. Diagrama de arquitetura](#4-diagrama-de-arquitetura)
-    - [4.1 Visão de contêineres (desenvolvimento local)](#41-visão-de-contêineres-desenvolvimento-local)
-    - [4.2 Visão em produção (alvo)](#42-visão-em-produção-alvo)
-    - [4.3 Como cada componente se comunica](#43-como-cada-componente-se-comunica)
-  - [5. Estrutura de pastas](#5-estrutura-de-pastas)
-    - [Raiz do projeto](#raiz-do-projeto)
-    - [Responsabilidade de cada arquivo](#responsabilidade-de-cada-arquivo)
-  - [6. Tecnologias utilizadas](#6-tecnologias-utilizadas)
-    - [Aplicação](#aplicação)
-    - [Ferramentas de desenvolvimento](#ferramentas-de-desenvolvimento)
-    - [Evolução prevista](#evolução-prevista)
-  - [7. Padrões arquiteturais adotados](#7-padrões-arquiteturais-adotados)
-  - [8. Fluxo de mensagens](#8-fluxo-de-mensagens)
-    - [8.1 Mensagem comum](#81-mensagem-comum)
-    - [8.2 Comando](#82-comando)
-  - [9. Gerenciamento de estado](#9-gerenciamento-de-estado)
-    - [Hierarquia de estado](#hierarquia-de-estado)
-    - [Ciclo de vida do estado](#ciclo-de-vida-do-estado)
-  - [10. Comandos disponíveis](#10-comandos-disponíveis)
-  - [11. Configurando o ambiente](#11-configurando-o-ambiente)
-    - [Pré-requisitos](#pré-requisitos)
-    - [Passo a passo](#passo-a-passo)
-    - [Portas](#portas)
-  - [12. Executando o projeto](#12-executando-o-projeto)
-    - [Opção A: Playground pela linha de comando](#opção-a-playground-pela-linha-de-comando)
-    - [Opção B: Debug no VS Code (recomendado)](#opção-b-debug-no-vs-code-recomendado)
-  - [13. Publicação e distribuição](#13-publicação-e-distribuição)
-    - [Riscos e dívidas técnicas](#riscos-e-dívidas-técnicas)
-  - [14. Convenções do projeto](#14-convenções-do-projeto)
-    - [Gerais](#gerais)
-    - [Código (TypeScript)](#código-typescript)
-  - [15. Roadmap](#15-roadmap)
-  - [Objetivo](#objetivo)
+| Perfil | Valor |
+| --- | --- |
+| **Engenheiros e times de desenvolvimento** | Status operacional sem sair do Teams |
+| **Tech leads** | Visibilidade rápida do time e dos serviços |
+| **Equipes em Microsoft 365** | Experiência nativa (chat pessoal, canais e group chats) |
 
 ---
 
-## 1. Visão geral
+## Comandos
 
-### Objetivo de negócio
+### Operacionais
 
-O Assistente de Equipe é uma base limpa para um **assistente de trabalho dentro do Microsoft Teams**. Hoje ele funciona como um *echo* com memória por conversa; o objetivo é evoluir gradualmente para automações, notificações e integração com dados da organização.
+Respostas estruturadas com metadados explícitos (`[COMANDO]`, `[FONTE]`, `[ATUALIZADO EM]`).
 
-### Problemas que resolve
+| Comando | Entrega |
+| --- | --- |
+| `/tarefas` | Tarefas simuladas (mock) |
+| `/status` | Status simulado dos serviços |
+| `/deploys` | Últimos deploys simulados |
+| `/doc` | Busca em documentos simulados |
+| `/incidentes` | Incidentes simulados |
 
-| Problema | Como o projeto ajuda |
-| -------- | -------------------- |
-| Começar um bot do Teams do zero consome tempo | Template pronto, com scaffold, tunneling e debug via Agents Toolkit |
-| Testar bots exige registro de app e conta de desenvolvedor | Testes locais pelo Agents Playground, sem Azure AD |
-| Difícil inspecionar o que o Teams envia ao bot | Comandos `/diag`, `/state` e `/runtime` expõem activity, estado e versões |
-| Perda de contexto entre mensagens | Estado persistido por `conversationId` |
-| Evoluir de echo para assistente real sem refazer a base | Estrutura enxuta, com pontos de extensão claros em `app.ts` |
+Nesta versão os comandos operacionais usam dados mock (`src/data/mock/`) e declaram `[FONTE: mock]`.
 
-### Personas
+### Diagnóstico e suporte
 
-| Persona | O que faz |
-| ------- | --------- |
-| Desenvolvedor | Evolui o bot, adiciona intenções, cards e integrações |
-| Membro da equipe | Conversa com o bot no Teams e usa os comandos |
-| Administrador do tenant | Publica e governa o app no Teams |
-
----
-
-## 2. Principais funcionalidades
+| Comando | Função |
+| --- | --- |
+| `/runtime` | Versões de Node e SDK em execução |
+| `/diag` | Activity completa recebida do Teams |
+| `/state` | Estado atual da conversa (JSON) |
+| `/count` | Contador de mensagens da conversa |
+| `/reset` | Limpa o estado da conversa |
 
 ### Conversação
-- Resposta a qualquer mensagem no formato `[n] you said: <texto>`, em que `n` é o contador da conversa
-- Estado isolado por conversa (`conversationId`)
 
-### Comandos de diagnóstico
-- `/reset`: apaga o estado da conversa
-- `/count`: mostra quantas mensagens foram enviadas
-- `/state`: exibe o JSON do estado salvo
-- `/diag`: exibe a activity completa recebida
-- `/runtime`: exibe versões do Node e do SDK
-
-### Desenvolvimento
-- Execução local pelo Microsoft 365 Agents Playground
-- Debug com F5 no VS Code
-- Configuração por ambiente (`env/`) e pelo Toolkit (`m365agents*.yml`)
+Qualquer mensagem livre recebe resposta com contador por conversa. O estado é isolado por `conversationId` — cada conversa mantém seu próprio contexto.
 
 ---
 
-## 3. Arquitetura da solução
-
-O repositório é uma **aplicação única** (Node.js + TypeScript) criada a partir do template Basic Bot do Agents Toolkit.
-
-| Componente | Stack | Papel |
-| ---------- | ----- | ----- |
-| `index.ts` | Node.js 22 + Teams SDK v2 | Inicialização do app e do servidor HTTP do bot |
-| `app.ts` | TypeScript | Handler de mensagens, roteamento de comandos e estado |
-| `appPackage/` | JSON + ícones | Manifesto do app Teams (nome, descrição, metadados) |
-| `m365agents*.yml` | YAML | Ciclo de vida do Toolkit: provisionar, executar, publicar |
-| `env/` | dotenv | Variáveis por ambiente |
-
-### Responsabilidades internas
+## Como funciona
 
 ```mermaid
-flowchart TB
-    IDX["index.ts<br/>inicialização"]
-    APP["app.ts<br/>handler de mensagens"]
-    ROUTER["Roteador de comandos<br/>/reset · /count · /state · /diag · /runtime"]
-    ECHO["Resposta padrão<br/>[n] you said: texto"]
-    STATE["Estado por conversa<br/>LocalStorage"]
-
-    IDX --> APP
-    APP --> ROUTER
-    APP --> ECHO
-    ROUTER --> STATE
-    ECHO --> STATE
+flowchart LR
+    U["Usuário"] --> T["Microsoft Teams"]
+    T --> B["OpsChat"]
+    B --> R{Roteador}
+    R -->|comandos operacionais| O["Respostas estruturadas"]
+    R -->|diagnóstico| D["Inspeção e suporte"]
+    R -->|mensagem livre| E["Resposta com estado"]
+    O --> U
+    D --> U
+    E --> U
 ```
 
----
-
-## 4. Diagrama de arquitetura
-
-### 4.1 Visão de contêineres (desenvolvimento local)
-
-```mermaid
-flowchart TB
-    subgraph dev["Máquina do desenvolvedor"]
-        PG["Agents Playground<br/>localhost:56150"]
-        BOT["Bot (Node.js 22)<br/>127.0.0.1:3978<br/>Teams SDK v2"]
-        LS[("LocalStorage<br/>estado por conversationId")]
-    end
-
-    USER["Desenvolvedor"] --> PG
-    PG -->|"activities HTTP"| BOT
-    BOT --> LS
-    BOT -->|"respostas"| PG
-```
-
-### 4.2 Visão em produção (alvo)
-
-```mermaid
-flowchart TB
-    subgraph m365["Microsoft 365"]
-        TEAMS["Microsoft Teams"]
-        BFS["Bot Service<br/>canal Teams"]
-    end
-
-    subgraph host["Hospedagem do bot"]
-        BOT["Bot (Node.js)"]
-        STORE[("Persistência real<br/>Cosmos DB ou SQL")]
-    end
-
-    subgraph ext["Integrações futuras"]
-        GRAPH["Microsoft Graph"]
-        LLM["LLM / RAG"]
-        SP["SharePoint e processos internos"]
-    end
-
-    TEAMS --> BFS --> BOT
-    BOT --> STORE
-    BOT -.-> GRAPH
-    BOT -.-> LLM
-    BOT -.-> SP
-```
-
-> As integrações tracejadas fazem parte do [roadmap](#15-roadmap) e ainda não estão implementadas.
-
-### 4.3 Como cada componente se comunica
-
-| Origem | Destino | Protocolo / mecanismo | Autenticação |
-| ------ | ------- | --------------------- | ------------ |
-| Playground | Bot | HTTP local (`:3978`) | Nenhuma (apenas desenvolvimento) |
-| Teams | Bot Service | Canal Teams | Gerenciada pela Microsoft |
-| Bot Service | Bot | HTTPS (mensagens) | Credenciais do app registrado |
-| Bot | Estado | `LocalStorage` (atual) | N/A |
-
-<!-- VALIDAR: confirmar o modelo de autenticação do Bot Service conforme o registro do app em produção. -->
-
----
-
-## 5. Estrutura de pastas
-
-### Raiz do projeto
-
-```text
-.
-├── app.ts                    # Lógica do bot: handler de mensagens e estado
-├── index.ts                  # Inicialização do app
-├── appPackage/
-│   └── manifest.json         # Nome, descrição e metadados do app Teams
-├── m365agents.yml            # Configuração do Toolkit (ambientes remotos)
-├── m365agents.playground.yml # Configuração do Toolkit (Playground local)
-├── env/                      # Variáveis por ambiente
-└── img/
-    └── logo.png              # Logo do projeto
-```
-
-### Responsabilidade de cada arquivo
-
-| Caminho | Responsabilidade |
-| ------- | ---------------- |
-| `app.ts` | Registra handlers, trata comandos, responde mensagens e lê/grava estado |
-| `index.ts` | Cria e inicia o app do Teams SDK |
-| `appPackage/manifest.json` | Define como o app aparece e se comporta no Teams (nome, descrição, comandos) |
-| `m365agents.yml` | Pipeline de provisionamento, deploy e publicação |
-| `m365agents.playground.yml` | Pipeline usado pelo Agents Playground |
-| `env/` | Variáveis por ambiente (local, dev, prod); sem segredos no repositório |
-
----
-
-## 6. Tecnologias utilizadas
-
-### Aplicação
-
-| Tecnologia | Versão | Para que serve |
-| ---------- | ------ | -------------- |
-| Node.js | 22 | Runtime |
-| TypeScript | (ver `package.json`) | Tipagem estática |
-| Teams SDK | v2 | Framework do bot (activities, handlers, servidor) |
-
-### Ferramentas de desenvolvimento
-
-| Ferramenta | Para que serve | Por que usar |
-| ---------- | -------------- | ------------ |
-| Microsoft 365 Agents Toolkit (extensão do VS Code ou CLI) | Scaffold, deploy, tunneling e debug | Padroniza criação e publicação de bots Teams, com suporte oficial |
-| Agents Playground / Teams App Test Tool | Testar o bot localmente | Dispensa registro no Azure AD e conta de desenvolvedor; acelera a iteração |
-| Debug local (Bot Framework SDK legado) | Cenários legados | Permite diagnóstico profundo quando necessário |
-
-### Evolução prevista
-
-| Tecnologia | Para que serve | Por que usar |
-| ---------- | -------------- | ------------ |
-| Copilot Studio | Alternativa low-code com IA | Prototipa fluxos rapidamente e pode ser combinado com código |
-| Bot Framework Connector / LLM | IA no bot (RAG, tool calling, multiagente) | Habilita linguagem natural e orquestração com agentes |
-| Orquestração de agentes | Modelo, RAG e guardrails | Dá governança, segurança e consistência às respostas |
-| Automação de backend | Disparar bot, enviar cards, integrar com SharePoint | Conecta o bot a processos e dados internos |
-| Cosmos DB / SQL | Persistência de estado | Substitui o `LocalStorage` em ambientes reais |
-
----
-
-## 7. Padrões arquiteturais adotados
-
-| Padrão | Onde está | Como é aplicado |
-| ------ | --------- | --------------- |
-| **Handler de mensagens** | `app.ts` | Um ponto de entrada para toda activity de mensagem recebida |
-| **Roteamento por comando** | `app.ts` | Mensagens iniciadas por `/` são tratadas antes da resposta padrão |
-| **Estado por conversa** | `LocalStorage` | Chave baseada em `conversationId`, isolando cada conversa |
-| **Configuração por ambiente** | `env/` + `m365agents*.yml` | Mesmo código, diferentes ambientes (local, dev, prod) |
-| **Manifest como contrato** | `appPackage/manifest.json` | Declara identidade e comandos do app no Teams |
-| **Evolução incremental** | Roadmap | Echo primeiro, intenções e IA depois, sem reescrever a base |
-
----
-
-## 8. Fluxo de mensagens
-
-### 8.1 Mensagem comum
+### Fluxo de uma mensagem
 
 ```mermaid
 sequenceDiagram
-    autonumber
     participant U as Usuário
-    participant T as Teams / Playground
-    participant B as Bot (app.ts)
+    participant T as Teams
+    participant B as src/bot/app.ts
+    participant C as src/commands/
+    participant D as src/data/
     participant S as LocalStorage
 
-    U->>T: Envia mensagem
+    U->>T: Envia "/tarefas" ou mensagem livre
     T->>B: Activity (message)
+    B->>B: stripMentionsText + normalizeText + parseCommand
     B->>S: Lê estado por conversationId
-    S-->>B: Estado atual
-    B->>B: Incrementa contador
-    B->>S: Grava novo estado
-    B-->>T: "[n] you said: texto"
-    T-->>U: Exibe resposta
+    S-->>B: { count }
+    B->>C: routeCommand(request)
+    C->>D: Consulta OperationsRepository
+    D-->>C: Dados mock
+    C-->>B: CommandResult ({ text, card?, nextCount?, reset? })
+    B->>S: Atualiza contador ou apaga estado (/reset)
+    B-->>T: Texto ou mensagem com Adaptive Card
+    T-->>U: Exibe no chat
 ```
 
-### 8.2 Comando
+1. `src/bot/app.ts` recebe a activity do Teams SDK e delega ao handler criado em `src/bot/message-handler.ts`, que normaliza o texto com `src/commands/parse.ts`.
+2. O estado da conversa é lido por `conversationId` via `src/bot/conversation-state.ts`.
+3. `src/commands/router.ts` escolhe o handler do comando. Comandos operacionais consultam o contrato `OperationsRepository`; comandos de diagnóstico usam estado, activity ou runtime.
+4. O handler devolve um `CommandResult` com texto e, quando existe, o Adaptive Card montado por `src/cards/builders.ts`.
+5. `src/bot/message-handler.ts` persiste o novo contador (ou apaga o estado em `/reset`) e envia a resposta ao Teams.
+
+Parsing, roteamento e handlers não conhecem os dados mock: a ligação com `src/data/mock/` acontece em `src/commands/index.ts`, permitindo trocar a implementação de `OperationsRepository` sem reescrever os comandos.
+
+---
+
+## Arquitetura
+
+Aplicação única em **Node.js 22 + TypeScript**, construída sobre o **Teams SDK v2** e o **Microsoft 365 Agents Toolkit**.
+
+| Camada | Tecnologia | Papel |
+| --- | --- | --- |
+| Runtime | Node.js 22 | Execução |
+| Linguagem | TypeScript 5.8 | Tipagem estática |
+| Framework | Teams SDK v2 | Activities, handlers e servidor |
+| Estado | LocalStorage por `conversationId` | Isolamento de contexto |
+| Identidade | Managed Identity / App Registration | Auth quando configurada |
+| Empacotamento | Microsoft 365 Agents Toolkit | Scaffold, Playground e publicação |
+| Manifesto | `appPackage/manifest.json` | Identidade e comandos no Teams |
+
+### Camadas do código (monólito modular)
 
 ```mermaid
-flowchart TD
-    MSG["Mensagem recebida"] --> CMD{"Começa com /?"}
-    CMD -->|Não| ECHO["Resposta padrão<br/>[n] you said: texto"]
-    CMD -->|Sim| WHICH{"Qual comando?"}
-    WHICH -->|"/reset"| R["Apaga o estado"]
-    WHICH -->|"/count"| C["Mostra o contador"]
-    WHICH -->|"/state"| S["Exibe o JSON do estado"]
-    WHICH -->|"/diag"| D["Exibe a activity completa"]
-    WHICH -->|"/runtime"| RT["Exibe versões Node e SDK"]
-    ECHO --> OUT["Resposta ao usuário"]
-    R --> OUT
-    C --> OUT
-    S --> OUT
-    D --> OUT
-    RT --> OUT
+flowchart TB
+    subgraph src["src/"]
+        BOT["bot/<br/>Teams SDK · auth · estado · envio"]
+        CMD["commands/<br/>parsing · roteamento · handlers"]
+        DATA["data/<br/>OperationsRepository + mock"]
+        CARDS["cards/<br/>builders + templates"]
+    end
+
+    BOT --> CMD
+    CMD --> DATA
+    CMD --> CARDS
 ```
 
-<!-- VALIDAR: conferir em app.ts como comandos desconhecidos são tratados (hoje assumido: caem na resposta padrão). -->
+`src/bot/` concentra toda a integração com o Teams SDK e autenticação; `src/commands/` isola parsing, roteamento e um handler por comando; `src/data/` define o contrato de dados e sua implementação mock; `src/cards/` mantém builders e templates dos Adaptive Cards. O harness de desenvolvimento (`.opencode/`, `AGENTS.md` e `evals/`) fica separado do código de execução.
 
----
-
-## 9. Gerenciamento de estado
-
-### Hierarquia de estado
-
-| Camada | Onde vive | Responsabilidade |
-| ------ | --------- | ---------------- |
-| **Estado da conversa** | `LocalStorage` | Contador de mensagens e dados por `conversationId` |
-| **Configuração** | `env/` | Parâmetros por ambiente |
-| **Contexto da activity** | Memória (por requisição) | Dados da mensagem atual enviados pelo Teams |
-
-### Ciclo de vida do estado
+### Componentes (desenvolvimento local)
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Vazio : Nova conversa
-    Vazio --> Ativo : Primeira mensagem
-    Ativo --> Ativo : Nova mensagem (contador + 1)
-    Ativo --> Vazio : /reset
+flowchart TB
+    subgraph local["Ambiente local"]
+        PG["Agents Playground<br/>localhost:56150"]
+        BOT["OpsChat<br/>127.0.0.1:3978"]
+        LS[("LocalStorage")]
+    end
 
-    note right of Ativo
-        Estado salvo por conversationId
-        Consultável via /state e /count
-    end note
+    DEV["Desenvolvedor"] --> PG
+    PG <-->|activities| BOT
+    BOT --> LS
 ```
 
-> O `LocalStorage` é adequado para desenvolvimento. Em produção, o estado deve migrar para persistência real (Cosmos DB ou SQL), conforme o [roadmap](#15-roadmap).
+### Princípios
+
+- **Fonte explícita** — cada resposta operacional declara a origem dos dados
+- **Estado isolado** — conversas não se misturam
+- **Comandos como contrato** — interface estável e previsível
+- **Base extensível** — handlers independentes por comando e dados atrás do contrato `OperationsRepository`
+- **Documentação em pt-BR · código em inglês**
 
 ---
 
-## 10. Comandos disponíveis
-
-| Comando | O que faz | Uso típico |
-| ------- | --------- | ---------- |
-| (mensagem comum) | Responde `[n] you said: <texto>` | Validar o fluxo ponta a ponta |
-| `/reset` | Apaga o estado da conversa | Recomeçar um teste |
-| `/count` | Mostra quantas mensagens você enviou | Conferir o contador |
-| `/state` | Exibe o JSON do estado salvo | Depurar o estado |
-| `/diag` | Exibe a activity completa | Inspecionar o payload do Teams |
-| `/runtime` | Exibe versão do Node e do SDK | Confirmar o ambiente de execução |
-
----
-
-## 11. Configurando o ambiente
+## Instalação e execução
 
 ### Pré-requisitos
 
-| Ferramenta | Versão | Necessário para |
-| ---------- | ------ | --------------- |
-| Node.js | 22 | Execução do bot |
-| Microsoft 365 Agents Toolkit | extensão do VS Code ≥ 5.0, ou CLI | Scaffold, debug e publicação |
-| VS Code | recente | Debug com F5 (opcional se usar a CLI) |
+- Node.js **22**
+- Microsoft 365 Agents Toolkit (VS Code ≥ 5.0 ou CLI)
+- VS Code (recomendado para debug)
 
-### Passo a passo
-
-**1. Clonar**
+### Setup
 
 ```bash
-git clone <url-do-repositorio> && cd <nome-do-projeto>
-```
-
-**2. Instalar dependências**
-
-```bash
+git clone https://github.com/jhowzin-dev/Assistente-de-equipe.git
+cd Assistente-de-equipe
 npm install
 ```
 
-**3. Configurar variáveis**
-
-Revise os arquivos em `env/`. Para o Playground local, nenhuma credencial é necessária.
-
-### Portas
-
-| Serviço | Endereço |
-| ------- | -------- |
-| Agents Playground | `http://localhost:56150` |
-| Bot (endpoint de mensagens) | `http://127.0.0.1:3978` |
-
-<!-- VALIDAR: listar as variáveis reais de env/ (ex.: BOT_ID, BOT_PASSWORD) quando o app for registrado. -->
-
----
-
-## 12. Executando o projeto
-
-### Opção A: Playground pela linha de comando
+### Rodar no Playground
 
 ```bash
 npm run dev:teamsfx:playground
 ```
 
-### Opção B: Debug no VS Code (recomendado)
+Ou pressione **F5** no VS Code → **Debug in Microsoft 365 Agents Playground**.
 
-Pressione **F5** e selecione **Debug in Microsoft 365 Agents Playground**.
+Acesse **http://localhost:56150** e converse com o bot.
 
-Depois, acesse `http://localhost:56150` e converse com o bot. Use `/runtime` para confirmar o ambiente e `/diag` para inspecionar a activity.
+| Serviço | Endereço |
+| --- | --- |
+| Agents Playground | `http://localhost:56150` |
+| Endpoint do bot | `http://127.0.0.1:3978` |
 
----
+> No Playground local não são necessárias credenciais Azure. Variáveis ficam em `env/` — nunca versione segredos.
 
-## 13. Publicação e distribuição
+### Build e testes
 
-A publicação é feita pelo **Microsoft 365 Agents Toolkit**, usando os arquivos `m365agents.yml` e `appPackage/manifest.json`.
+```bash
+npm run build   # compila TypeScript para dist/
+npm test        # compila e executa os testes com node:test
+```
 
-| Etapa | Descrição | Status |
-| ----- | --------- | ------ |
-| Desenvolvimento local | Playground e debug no VS Code | Disponível |
-| Provisionamento | Registro do app e recursos no tenant | Pendente |
-| Publicação no Teams | Distribuição para a organização via Toolkit | Pendente |
-
-### Riscos e dívidas técnicas
-
-| Dívida / risco | Situação | Encaminhamento |
-| -------------- | -------- | -------------- |
-| Estado em `LocalStorage` | Volátil e sem escala | Migrar para Cosmos DB ou SQL |
-| Resposta ainda é um echo | Sem intenções reais | Implementar intenções em `app.ts` |
-| Sem autenticação para dados da organização | Necessária para o Graph | Integrar Microsoft Graph com autenticação |
-| Comandos não declarados no manifest | Menos descobríveis no Teams | Declarar comandos no `manifest.json` |
+Os testes cobrem normalização e parsing, roteamento, comandos operacionais e de diagnóstico, builders de Adaptive Cards, estado por conversa, fluxo do handler (persistência do contador, `/reset`, envio de card e fallback de erro) e aderência do `appPackage/manifest.json` aos comandos implementados.
 
 ---
 
-## 14. Convenções do projeto
+## Segurança
 
-### Gerais
-
-| Tema | Convenção |
-| ---- | --------- |
-| Idioma | Documentação em **pt-BR**; código em **inglês** |
-| Commits | Conventional Commits: `feat:`, `fix:`, `refactor:`, `docs:` |
-| Segredos | **Nunca** no repositório. Usar variáveis em `env/` não versionadas |
-
-### Código (TypeScript)
-
-| Tema | Convenção |
-| ---- | --------- |
-| Tipagem | Evitar `any`; preferir tipos explícitos |
-| Handlers | Um tratamento por comando, com resposta clara ao usuário |
-| Estado | Sempre indexado por `conversationId` |
-| Novos comandos | Documentar na seção [10](#10-comandos-disponíveis) e, quando aplicável, no manifest |
+- Estado por conversa evita cruzamento de contexto entre usuários
+- Respostas operacionais marcam a fonte dos dados de forma explícita
+- Estrutura preparada para Managed Identity e App Registration
+- Segredos e tokens **nunca** devem ser commitados
 
 ---
 
-## 15. Roadmap
+## Estrutura do repositório
 
-| Fase | Escopo | Status |
-| ---- | ------ | ------ |
-| F1 | Base Basic Bot com estado por conversa e comandos de diagnóstico | Concluída |
-| F2 | Intenções reais em `app.ts`, Adaptive Cards e comandos no manifest | Pendente |
-| F3 | Integração com Microsoft Graph e autenticação | Pendente |
-| F4 | Persistência real (Cosmos DB ou SQL) | Pendente |
-| F5 | LLM com RAG, tool calling e guardrails | Pendente |
-| F6 | Publicação no Teams via Toolkit | Pendente |
+```text
+.
+├── src/
+│   ├── index.ts                 # Ponto de entrada: proxy + start do app
+│   ├── proxy.ts                 # Suporte a proxy HTTP no tráfego de saída
+│   ├── config.ts                # Variáveis de autenticação por ambiente
+│   ├── bot/
+│   │   ├── app.ts               # Teams SDK, autenticação e registro do handler
+│   │   ├── message-handler.ts   # Parsing, roteamento, estado, envio e fallback de erro
+│   │   └── conversation-state.ts# Estado por conversationId sobre LocalStorage
+│   ├── commands/
+│   │   ├── index.ts             # Composition root: liga o router ao mock
+│   │   ├── router.ts            # Roteamento e ordem dos comandos
+│   │   ├── parse.ts             # Normalização de texto e parsing de comando
+│   │   ├── types.ts             # Contratos de request/resultado
+│   │   ├── format.ts            # Cabeçalho padrão de resposta mock
+│   │   ├── errors.ts            # Erro de argumento inválido
+│   │   ├── fallback.ts          # Echo, comando desconhecido e mensagem vazia
+│   │   ├── operational/         # Handlers de /ajuda, /tarefas, /status, /deploys, /doc, /incidentes
+│   │   └── diagnostic/          # Handlers de /runtime, /diag, /state, /count, /reset
+│   ├── data/
+│   │   ├── types.ts             # Tipos das entidades de leitura
+│   │   ├── ports.ts             # Contrato OperationsRepository
+│   │   └── mock/                # Fixtures e implementação mock do contrato
+│   └── cards/
+│       ├── builders.ts          # Builders dos Adaptive Cards (recebem os dados)
+│       └── templates/           # Templates JSON dos cards
+├── tests/                       # Testes automatizados com node:test
+├── appPackage/                  # Manifesto e ícones do app Teams
+├── env/                         # Variáveis por ambiente
+├── infra/                       # Templates Bicep (Azure)
+├── m365agents*.yml              # Ciclo de vida do Agents Toolkit
+└── img/                         # Assets visuais
+```
+
+### Responsabilidades das camadas
+
+| Pasta/arquivo | Responsabilidade |
+| --- | --- |
+| `src/bot/` | Integração com Teams SDK, ciclo de vida, autenticação, envio de mensagens e estado da conversa |
+| `src/commands/` | Parsing, roteamento e handlers independentes por comando |
+| `src/data/` | Tipos e contrato `OperationsRepository`; implementação mock isolada em `data/mock/` |
+| `src/cards/` | Builders e templates de Adaptive Cards, sem lógica de comando |
+| `src/index.ts` | Ponto de entrada da aplicação |
+| `src/proxy.ts` | Proxy HTTP para tráfego de saída quando variáveis de proxy estão definidas |
+| `tests/` | Testes com `node:test` executados por `npm test` |
 
 ---
 
-## Objetivo
+<div align="center">
 
-Oferecer uma base limpa para um assistente de trabalho, com evolução gradual rumo a **automações**, **notificações** e **integração com os dados da organização**.
+**OpsChat** — status operacional onde o time já está.
+
+<br/>
+
+[MIT License](LICENSE)
+
+</div>
