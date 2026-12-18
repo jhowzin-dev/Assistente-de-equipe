@@ -1,0 +1,51 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Status dos serviços",
+      "weight": "Bolder",
+      "size": "Medium"
+    },
+    {
+      "type": "TextBlock",
+      "text": "[FONTE: mock] · [ATUALIZADO EM] 2026-10-20T00:00:00Z",
+      "isSubtle": true,
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "id": "servicos",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "API principal",
+          "weight": "Bolder",
+          "wrap": true
+        },
+        {
+          "type": "FactSet",
+          "facts": [
+            {
+              "title": "Status",
+              "value": "operacional"
+            },
+            {
+              "title": "Observação",
+              "value": "Resposta simulada para desenvolvimento."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Abrir Monitor",
+      "url": "https://example.com/monitor"
+    }
+  ]
+}

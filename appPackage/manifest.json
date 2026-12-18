@@ -36,18 +36,54 @@
             "supportsTargetedMessages": false,
             "commandLists": [
                 {
-                  "scopes": ["personal", "team", "groupChat"],
-                  "triggers": ["mention"],
-                  "commands": [
-                      {
-                          "title": "Hi",
-                          "description": "Say hi to the bot."
-                      },
-                      {
-                          "title": "/reset",
-                          "description": "Delete conversation state."
-                      }
-                  ]
+                    "scopes": ["personal", "team", "groupChat"],
+                    "triggers": ["mention"],
+                    "commands": [
+                        {
+                            "title": "/ajuda",
+                            "description": "Mostra todos os comandos e como usar"
+                        },
+                        {
+                            "title": "/tarefas",
+                            "description": "Lista tarefas (dados mock)"
+                        },
+                        {
+                            "title": "/status",
+                            "description": "Mostra status dos serviços (mock)"
+                        },
+                        {
+                            "title": "/deploys",
+                            "description": "Lista deploys recentes (mock)"
+                        },
+                        {
+                            "title": "/doc",
+                            "description": "Busca documentação (mock)"
+                        },
+                        {
+                            "title": "/incidentes",
+                            "description": "Lista incidentes ativos (mock)"
+                        },
+                        {
+                            "title": "/reset",
+                            "description": "Apaga o estado da conversa"
+                        },
+                        {
+                            "title": "/count",
+                            "description": "Mostra o contador de mensagens"
+                        },
+                        {
+                            "title": "/state",
+                            "description": "Exibe o estado salvo (diagnóstico)"
+                        },
+                        {
+                            "title": "/runtime",
+                            "description": "Mostra versões do Node e do SDK"
+                        },
+                        {
+                            "title": "/diag",
+                            "description": "Devolve a activity recebida (diagnóstico)"
+                        }
+                    ]
                 }
             ]
         }

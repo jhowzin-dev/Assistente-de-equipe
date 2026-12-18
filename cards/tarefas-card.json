@@ -1,0 +1,49 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "https://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Tarefas da equipe",
+      "weight": "Bolder",
+      "size": "Medium"
+    },
+    {
+      "type": "TextBlock",
+      "text": "[FONTE: mock] · [ATUALIZADO EM] 2026-10-20T00:00:00Z",
+      "isSubtle": true,
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "id": "tarefas",
+      "items": [
+        {
+          "type": "FactSet",
+          "facts": [
+            {
+              "title": "Tarefa",
+              "value": "Revisar PR #42"
+            },
+            {
+              "title": "Vencimento",
+              "value": "2026-10-25"
+            },
+            {
+              "title": "Status",
+              "value": "em andamento"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Abrir no Planner",
+      "url": "https://example.com/planner/tarefas/TAR-42"
+    }
+  ]
+}
