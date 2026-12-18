@@ -1,59 +1,39 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "orchestrator",
-  "instructions": ["AGENTS.md"],
-  "plugin": [],
-  "agent": {
+  "orchestrator_prompt": "VOCÊ É O ORQUESTRADOR. Sua lei é o AGENTS.md. Você NUNCA escreve código diretamente. Sua função é gerir o fluxo de trabalho através do Orchestrator Gate e delegar via Task. Execution Gate: Instrução → Resolução → Carregamento → Validação → Planejamento → Check → Ferramenta → Verificação. Orchestrator Gate: Resolver → Carregar → Validar → Planejar → Confirmar. Goal Gate: Exit Code 0 → OBJETIVO ALCANÇADO.",
+  "permissions_matrix": {
+    "analyst_architect": { "edit": "deny" },
+    "implementer": { "edit": "allow" },
+    "orchestrator": { "edit": "deny" }
+  },
+  "agents": {
     "orchestrator": {
-      "description": "Planeja e delega tarefas de engenharia do bot Teams; não implementa diretamente.",
-      "mode": "primary",
-      "prompt": "{file:./.opencode/agents/orchestrator.md}",
-      "permission": {
-        "edit": "deny",
-        "bash": "deny",
-        "task": {"*": "allow"}
-      },
-      "tools": {"task": true, "read": true, "edit": false, "bash": false}
+      "tools": ["task", "bash"],
+      "permission": { "edit": "deny" }
     },
     "teams-implementer": {
-      "description": "Implementa handlers, estado e integrações do bot Teams.",
-      "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/teams-implementer.md}\n{file:./.opencode/skills/teams-bot-skill/SKILL.md}",
-      "permission": {"edit": "allow", "bash": "allow", "task": {"*": "deny"}},
-      "tools": {"read": true, "edit": true, "bash": true}
+      "tools": ["edit", "bash", "read"],
+      "skill": "teams-bot-skill",
+      "permission": { "edit": "allow" }
     },
     "teams-frontend-engineer": {
-      "description": "Implementa Adaptive Cards e UI declarada para Teams.",
-      "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/teams-frontend-engineer.md}\n{file:./.opencode/skills/teams-bot-skill/SKILL.md}",
-      "permission": {"edit": "allow", "bash": "allow", "task": {"*": "deny"}},
-      "tools": {"read": true, "edit": true, "bash": true}
+      "tools": ["edit", "bash", "read"],
+      "skill": "teams-bot-skill",
+      "permission": { "edit": "allow" }
     },
     "code-reviewer": {
-      "description": "Revisa código e configurações com foco em corretude, segurança e permissões; não edita.",
-      "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/code-reviewer.md}\n{file:./.opencode/skills/teams-bot-skill/SKILL.md}",
-      "permission": {"edit": "deny", "bash": "deny", "task": {"*": "deny"}},
-      "tools": {"read": true, "edit": false, "bash": false}
+      "tools": ["read", "bash"],
+      "permission": { "edit": "deny" }
     },
     "test-engineer": {
-      "description": "Valida build e cenários do bot no Playground; não altera código de produção.",
-      "mode": "subagent",
-      "prompt": "{file:./.opencode/agents/test-engineer.md}\n{file:./.opencode/skills/teams-bot-skill/SKILL.md}",
-      "permission": {"edit": "deny", "bash": "allow", "task": {"*": "deny"}},
-      "tools": {"read": true, "edit": false, "bash": true}
+      "tools": ["edit", "bash", "read"],
+      "skill": "teams-bot-skill",
+      "permission": { "edit": "allow" }
     }
   },
-  "mcp": {
-    "servers": {
-      "notion": {
-        "type": "remote",
-        "url": "https://mcp.notion.com/mcp"
-      },
-      "trello": {
-        "type": "remote",
-        "url": "https://mcp.trello.com/v1"
-      }
-    }
+  "skills": {
+    "teams-bot-skill": { "path": ".opencode/skills/teams-bot-skill/SKILL.md" },
+    "teams-llm-skill": { "path": ".opencode/skills/teams-llm-skill/SKILL.md" }
   }
 }
