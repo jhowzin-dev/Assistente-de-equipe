@@ -20,3 +20,17 @@ dist/
 
 # Dev tool directories
 /devTools/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Generated eval outputs
+/evals/results.json
+/evals/results-*.json
+/evals/trigger_results.json
+/evals/review.html
+/evals/trigger_review.html
+
+# VS Code modernization runtime hooks
+/.github/modernize/
