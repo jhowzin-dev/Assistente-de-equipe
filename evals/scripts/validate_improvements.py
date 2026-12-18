@@ -36,20 +36,20 @@ def main():
     ap.add_argument("--parallel", type=int, default=2)
     args = ap.parse_args()
 
-    skill_dir = Path(__file__).parent.parent
-    skill_path = Path(args.skill) if args.skill else skill_dir / "SKILL.md"
-    candidate_path = Path(args.candidate) if args.candidate else skill_dir / "evals" / "SKILL.candidate.md"
-    before_path = Path(args.before) if args.before else skill_dir / "evals" / "results-before.json"
+    eval_dir = Path(__file__).parent.parent
+    skill_path = Path(args.skill) if args.skill else eval_dir / "SKILL.md"
+    candidate_path = Path(args.candidate) if args.candidate else eval_dir / "SKILL.candidate.md"
+    before_path = Path(args.before) if args.before else eval_dir / "results-before.json"
     evals_arg = ["--evals", args.evals] if args.evals else []
 
     if not candidate_path.exists():
         print(f"No candidate found: {candidate_path}\nRun improve_description.py first.")
         sys.exit(1)
 
-    backup_path = skill_dir / "evals" / "SKILL.original.bak.md"
+    backup_path = eval_dir / "SKILL.original.bak.md"
     shutil.copy2(skill_path, backup_path)
 
-    results_candidate_path = skill_dir / "evals" / "results-candidate.json"
+    results_candidate_path = eval_dir / "results-candidate.json"
     try:
         shutil.copy2(candidate_path, skill_path)
         print("Candidate swapped in. Re-running evals against the improved skill...")
@@ -57,7 +57,7 @@ def main():
         cmd = [sys.executable, str(Path(__file__).parent / "run_eval.py"),
                "--out", str(results_candidate_path), "--timeout", str(args.timeout),
                "--parallel", str(args.parallel), *evals_arg]
-        result = subprocess.run(cmd, cwd=str(skill_dir))
+        result = subprocess.run(cmd, cwd=str(eval_dir))
         if result.returncode != 0:
             print("Eval run against candidate failed.")
     finally:

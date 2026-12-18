@@ -2,28 +2,42 @@
 """Shared utilities for impeccable-harness scripts."""
 
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
-OPENCODE_EXE_CANDIDATES = (
-    r"C:\Users\jhona\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe",
-)
-
 
 def find_opencode() -> str:
-    """Resolve the opencode CLI executable. On Windows the npm `opencode`
-    shim is a .ps1/.cmd that subprocess cannot spawn directly, so locate
-    the real exe."""
-    for candidate in OPENCODE_EXE_CANDIDATES:
-        if Path(candidate).exists():
-            return candidate
+    """Resolve the opencode CLI without relying on a user-specific path."""
+    configured = os.environ.get("OPENCODE_BIN")
+    if configured and Path(configured).is_file():
+        return configured
+
     exe = shutil.which("opencode")
     if exe and exe.lower().endswith(".exe"):
         return exe
+
+    # On Windows the npm shim is a .ps1/.cmd that subprocess cannot spawn
+    # directly, so locate the real executable in the global npm prefix.
+    try:
+        npm = shutil.which("npm") or "npm"
+        result = subprocess.run(
+            [npm, "prefix", "-g"], capture_output=True, text=True, timeout=10
+        )
+        if result.returncode == 0:
+            prefix = Path(result.stdout.strip())
+            for package in ("@opencode/cli", "opencode-ai"):
+                candidate = prefix / "node_modules" / package / "bin" / "opencode.exe"
+                if candidate.is_file():
+                    return str(candidate)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
     # Fall back to shim resolution via cmd.exe wrapper.
-    return "opencode.cmd" if sys.platform == "win32" else "opencode"
+    return "opencode.cmd" if sys.platform == "win32" else (exe or "opencode")
 
 
 def safe_console() -> None:

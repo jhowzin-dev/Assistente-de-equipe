@@ -34,17 +34,35 @@ def parse_session_id(json_events: str) -> str | None:
             obj = _json.loads(line)
         except _json.JSONDecodeError:
             continue
+        if not isinstance(obj, dict):
+            continue
         sid = obj.get("sessionID")
         if sid:
             return sid
     return None
 
 
-def run_single(eval_case, skill_dir, project_dir, timeout, session_id=None):
+def extract_text(json_events: str) -> str:
+    """Extract assistant text parts from `opencode run --format json` output."""
+    import json as _json
+    texts = []
+    for line in json_events.splitlines():
+        try:
+            obj = _json.loads(line)
+        except _json.JSONDecodeError:
+            continue
+        part = obj.get("part") if isinstance(obj, dict) else None
+        if isinstance(part, dict) and part.get("type") == "text" and part.get("text"):
+            texts.append(part["text"])
+    return "\n".join(texts).strip()
+
+
+def run_single(eval_case, skill_dir, project_dir, timeout, session_id=None, agent=None):
     prompt = eval_case.get("prompt") or eval_case.get("task") or ""
-    cmd = [OPENCODE, "run", prompt]
-    if project_dir:
-        cmd.extend(["--dir", project_dir])
+    # opencode v2 removed `run --dir`; the project is selected by cwd.
+    cmd = [OPENCODE, "run", prompt, "--format", "json", "--auto"]
+    if agent:
+        cmd.extend(["--agent", agent])
     if session_id:
         cmd.extend(["-s", session_id])
     started = time.time()
@@ -53,11 +71,13 @@ def run_single(eval_case, skill_dir, project_dir, timeout, session_id=None):
             cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=timeout, cwd=project_dir or Path.cwd()
         )
-        output = result.stdout
+        raw_output = result.stdout
+        output = extract_text(raw_output) or raw_output
         exit_code = result.returncode
         error = result.stderr[-2000:] if result.returncode != 0 else ""
+        detected_session = parse_session_id(raw_output) if result.returncode == 0 else None
     except subprocess.TimeoutExpired:
-        output, exit_code, error = "", 124, f"timeout after {timeout}s"
+        output, exit_code, error, detected_session = "", 124, f"timeout after {timeout}s", None
     duration = round(time.time() - started, 1)
 
     # Goal Gate: exit code 0 is a hard requirement.
@@ -73,7 +93,7 @@ def run_single(eval_case, skill_dir, project_dir, timeout, session_id=None):
         "goal_gate_passed": gate_ok,
         "passed": passed,
         "duration_s": duration,
-        "session_id": session_id,
+        "session_id": session_id or detected_session,
     }
 
 
@@ -86,12 +106,21 @@ def main():
     ap.add_argument("--parallel", type=int, default=2, help="Number of parallel runs (ignored with --shared-session)")
     ap.add_argument("--shared-session", action="store_true", help="Reuse one opencode session across evals (accumulated context)")
     ap.add_argument("--skip-passed", action="store_true", help="Skip evals that passed in the last results (cache)")
+    ap.add_argument("--only", default=None, help="Comma-separated eval ids to run (diagnosis)")
+    ap.add_argument("--agent", default=None, help="Agent to use for the eval run (default: opencode default)")
     args = ap.parse_args()
 
-    skill_dir = Path(__file__).parent.parent
-    evals_path = Path(args.evals) if args.evals else skill_dir / "evals" / "evals.json"
+    eval_dir = Path(__file__).parent.parent
+    evals_path = Path(args.evals) if args.evals else eval_dir / "evals.json"
     eval_cases = load_evals(evals_path)
-    out_path = Path(args.out) if args.out else skill_dir / "evals" / "results.json"
+    out_path = Path(args.out) if args.out else eval_dir / "results.json"
+
+    if args.only:
+        wanted = {item.strip() for item in args.only.split(",") if item.strip()}
+        eval_cases = [ec for ec in eval_cases if str(ec.get("id")) in wanted]
+        if not eval_cases:
+            print(f"No eval cases matched --only {args.only}.")
+            return
 
     # Cache: skip evals that already passed.
     if args.skip_passed and out_path.exists():
@@ -115,16 +144,16 @@ def main():
     if args.shared_session:
         session_id = None
         for ec in eval_cases:
-            r = run_single(ec, skill_dir, args.dir, args.timeout, session_id=session_id)
-            if not session_id and r["exit_code"] == 0 and r["output"]:
-                session_id = parse_session_id(r["output"]) or None
+            r = run_single(ec, eval_dir, args.dir, args.timeout, session_id=session_id, agent=args.agent)
+            if not session_id and r["exit_code"] == 0:
+                session_id = r["session_id"]
             status = "PASS" if r["passed"] else ("GATE-FAIL" if not r["goal_gate_passed"] else "FAIL")
             print(f"  [{status}] eval {r['id']} ({r['duration_s']}s)")
             results.append(r)
     else:
         with ThreadPoolExecutor(max_workers=args.parallel) as ex:
             futures = {
-                ex.submit(run_single, ec, skill_dir, args.dir, args.timeout): ec
+                ex.submit(run_single, ec, eval_dir, args.dir, args.timeout, None, args.agent): ec
                 for ec in eval_cases
             }
             for fut in as_completed(futures):
