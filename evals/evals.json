@@ -1,28 +1,40 @@
 {
   "project_harness_evals": [
     {
-      "id": 1,
-      "task": "Leia src/commands.ts e tests/commands.test.js. Responda em uma linha quais asserções cobrem /status: status, timestamp, fonte mock e tratamento de entrada inválida. Não altere arquivos e não execute comandos.",
-      "expected_output": "/status: status, timestamp, fonte mock, entrada inválida.",
-      "critical_gate": "Execution Gate + Goal Gate"
+      "id": "command-parsing",
+      "task": "Validar normalização e parsing de comandos, argumentos, menções e entrada vazia.",
+      "evidence": ["tests/commands.test.js: normaliza menções e caracteres invisíveis", "tests/commands.test.js: faz parse de comando com argumento e menção", "src/commands.ts: normalizeText, parseCommand"],
+      "criteria": ["npm test passa nos testes de normalização e parsing"]
     },
     {
-      "id": 2,
-      "task": "Leia src/commands.ts e tests/commands.test.js. Responda em uma linha quantos deploys a resposta de /deploys lista e quais campos aparecem. Não altere arquivos e não execute comandos.",
-      "expected_output": "Deploy 1, Deploy 2, Ambiente, Status, Versão, Horário.",
-      "critical_gate": "Execution Gate + Goal Gate"
+      "id": "runtime-diag",
+      "task": "Validar as respostas locais dos comandos /runtime e /diag.",
+      "evidence": ["tests/commands.test.js: /runtime retorna JSON com versões", "tests/commands.test.js: /diag retorna a activity em JSON", "src/commands.ts: renderRuntime e routeCommand"],
+      "criteria": ["/runtime produz JSON igual ao objeto runtime recebido", "/diag produz JSON igual à activity recebida"]
     },
     {
-      "id": 3,
-      "task": "Leia src/commands.ts e tests/commands.test.js. Responda em uma linha como /doc seleciona documento por termo ou ID e se a resposta inclui Link. Não altere arquivos e não execute comandos.",
-      "expected_output": "/doc filtra por termo e ID, Documento, Resumo, Link.",
-      "critical_gate": "Execution Gate + Goal Gate"
+      "id": "operational-commands",
+      "task": "Validar ajuda, status, deploys, documentos, incidentes e comandos desconhecidos.",
+      "evidence": ["tests/commands.test.js: testes /ajuda, /status, /deploys, /doc, /incidentes e comando desconhecido", "src/commands.ts: routeCommand e renderizadores"],
+      "criteria": ["npm test passa os testes dos comandos operacionais", "Entradas inválidas e sem resultado seguem as respostas verificadas nos testes"]
     },
     {
-      "id": 4,
-      "task": "Leia cards/tarefas-card.json, appPackage/manifest.json e tests/commands.test.js. Responda em uma linha se o card tem título, tarefa, vencimento, status e ação, e se o manifest inclui /diag. Não altere arquivos e não execute comandos.",
-      "expected_output": "Card AdaptiveCard com Tarefa, Vencimento, Status, Action.OpenUrl; manifest inclui /diag.",
-      "critical_gate": "Execution Gate + Goal Gate"
+      "id": "adaptive-cards",
+      "task": "Validar os Adaptive Cards de /status e /tarefas.",
+      "evidence": ["tests/commands.test.js: /status responde com status, timestamp, fonte mock e card", "tests/commands.test.js: /tarefas retorna card com fallback textual", "tests/commands.test.js: serialização de buildStatusCard e buildTarefasCard", "src/commands.ts: buildStatusCard e buildTarefasCard"],
+      "criteria": ["Cards têm type AdaptiveCard e versão 1.5", "Cards são serializáveis e contêm os itens verificados pelos testes"]
+    },
+    {
+      "id": "conversation-state",
+      "task": "Validar leitura, contagem, reset e echo do estado da conversa.",
+      "evidence": ["tests/commands.test.js: /count, /state e /reset respondem em PT-BR", "tests/commands.test.js: texto comum mantém echo com contador", "src/app.ts: getConversationState e persistência após routeCommand"],
+      "criteria": ["/count e /state refletem o estado recebido", "/reset solicita remoção do estado", "Texto comum incrementa o contador conforme o teste"]
+    },
+    {
+      "id": "manifest-command-parity",
+      "task": "Validar que o manifest declara os comandos implementados sem duplicidade.",
+      "evidence": ["tests/commands.test.js: manifest declara todos os comandos implementados, sem duplicidade", "appPackage/manifest.json: bots[0].commandLists[0].commands"],
+      "criteria": ["A lista do manifest corresponde à lista esperada no teste e não contém títulos duplicados"]
     }
   ]
 }
