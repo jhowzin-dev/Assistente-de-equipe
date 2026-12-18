@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).parent
-SKILL_DIR = SCRIPTS.parent
+EVAL_DIR = SCRIPTS.parent
 MAX_ITERATIONS = 5
 
 sys.path.insert(0, str(SCRIPTS))
@@ -31,7 +31,7 @@ safe_console()
 
 def run(script, *args, check=True):
     cmd = [sys.executable, str(SCRIPTS / script), *map(str, args)]
-    result = subprocess.run(cmd, cwd=str(SKILL_DIR))
+    result = subprocess.run(cmd, cwd=str(EVAL_DIR))
     if check and result.returncode != 0:
         print(f"[GATE-FAIL] {script} exited with {result.returncode}")
         sys.exit(result.returncode)
@@ -66,8 +66,8 @@ def main():
     if args.iterations > MAX_ITERATIONS:
         print(f"Safety Rail: iterations clamped to {MAX_ITERATIONS}.")
 
-    out_path = Path(args.out) if args.out else SKILL_DIR / "evals" / "results.json"
-    candidate_path = SKILL_DIR / "evals" / "SKILL.candidate.md"
+    out_path = Path(args.out) if args.out else EVAL_DIR / "results.json"
+    candidate_path = EVAL_DIR / "SKILL.candidate.md"
 
     common = ["--dir", args.dir or ".", "--timeout", args.timeout, "--parallel", args.parallel]
     eval_args = (["--evals", args.evals] if args.evals else [])
@@ -94,24 +94,24 @@ def main():
             break
         run("validate_improvements.py", "--evals", args.evals or "", "--timeout", args.timeout, "--parallel", args.parallel)
 
-        new_passed, new_total = results_stats(SKILL_DIR / "evals" / "results-candidate.json")
+        new_passed, new_total = results_stats(EVAL_DIR / "results-candidate.json")
         if new_total and new_passed > passed:
             print(f"Validação: {passed}/{total} → {new_passed}/{new_total} ✓")
             if args.adopt:
                 import shutil
-                candidate_path.replace(SKILL_DIR / "SKILL.md")
+                candidate_path.replace(EVAL_DIR / "SKILL.md")
                 print("Candidate adotado como novo SKILL.md (--adopt).")
                 passed, total = new_passed, new_total
             else:
                 print("Candidate NÃO adotado automaticamente. Revise e adote com:")
-                print(f'  cp "{candidate_path}" "{SKILL_DIR / "SKILL.md"}"')
+                print(f'  cp "{candidate_path}" "{EVAL_DIR / "SKILL.md"}"')
                 passed, total = new_passed, new_total
         else:
             print("⚠️ Candidate não melhorou; iterar mais pode não valer a pena.")
 
     if passed == total:
         run("aggregate_benchmark.py", "--compare",
-            SKILL_DIR / "evals" / "results-before.json" if (SKILL_DIR / "evals" / "results-before.json").exists() else out_path,
+            EVAL_DIR / "results-before.json" if (EVAL_DIR / "results-before.json").exists() else out_path,
             out_path, check=False)
         print("\n=== LOOP CONCLUÍDO: OBJETIVO ALCANÇADO ===")
     else:

@@ -1,42 +1,38 @@
-# Assistente de Equipe — Harness de desenvolvimento
-
-Este harness orienta tarefas de engenharia no repositório. Ele é separado do runtime do bot: o bot atual não executa agentes, LLM ou RAG.
+﻿# Assistente de Equipe
 
 ## Roteamento
 
-| Pedido | Agente | Skill |
-|---|---|---|
-| Revisar diff/PR ou analisar segurança | `code-reviewer` | `teams-bot-skill`; `teams-llm-skill` quando tocar IA/RAG |
-| Implementar handlers, estado, configuração ou integração | `teams-implementer` | `teams-bot-skill`; adicionar `teams-llm-skill` para IA/RAG |
-| Adaptive Cards ou comandos/UI declarados no manifest | `teams-frontend-engineer` | `teams-bot-skill` |
-| Testar ou validar execução no Playground | `test-engineer` | `teams-bot-skill` |
-| Pedido ambíguo ou que cruza áreas | `orchestrator` planeja e delega em sequência | Skills relevantes |
-| Pergunta conceitual sem análise do repositório | Responder diretamente | — |
+O `orchestrator` classifica e coordena tarefas multidomínio ou ambíguas e delega via `Task` aos especialistas configurados. Especialistas executam a tarefa recebida e não dependem de `Task` para delegar.
 
-O orquestrador deve usar a ferramenta de delegação `task` do runtime OpenCode, passando objetivo, contexto mínimo, arquivos de referência, restrições e resultado esperado. Não inventar nomes de ferramentas. Se não houver `task` disponível, explicar a limitação e não alegar que houve delegação.
+- Revisão de diff: `code-reviewer` (somente leitura).
+- Implementação do bot: `teams-implementer`.
+- Adaptive Cards e UI do Teams: `teams-frontend-engineer`.
+- Testes e Playground: `test-engineer`.
+- IA, LLM, RAG e orquestração: aplique `teams-llm-skill` com o agente apropriado; não há agente LLM dedicado configurado.
+- Pergunta informativa sem análise de código: responder diretamente.
 
-## Fluxo de execução
+Use apenas agentes e skills configurados em `opencode.json` e disponíveis em `.opencode/`. Se o agente ou ferramenta necessária não estiver disponível, informe o bloqueio; não invente recursos.
 
-1. Resolver o pedido e identificar se envolve código do bot, UI/manifest, revisão, testes ou IA.
-2. Carregar a skill correspondente e verificar as restrições locais.
-3. Para tarefa clara e de uma área, delegar ao agente especialista. Para tarefa multiárea, decompor em etapas e delegar sequencialmente, compartilhando resultados necessários.
-4. Após implementação, solicitar validação independente quando aplicável.
-5. Informar comandos executados, exit codes, evidências e limitações. Não declarar gates interativos como aprovados sem executá-los.
+## Planejamento e escopo
+
+Para mudanças com múltiplas etapas, use a skill `planning-spec-lean`; o orquestrador delega exploração via `Task` e apresenta um plano curto com objetivo, escopo, critérios verificáveis, riscos e checks aplicáveis. Use critérios Given/When/Then para comportamentos. Esclareça ambiguidades que alterem comportamento, dados ou interfaces antes de implementar. Não amplie o escopo sem necessidade.
 
 ## Permissões e segurança
 
-- Orquestrador, revisor e tarefas de análise: leitura; sem edição.
-- Implementadores: edição apenas nos arquivos necessários ao pedido.
-- Testes: executar validações solicitadas; editar somente quando a tarefa explicitamente pedir correção de testes.
-- Segredos devem permanecer fora do repositório. Não registrar tokens, conteúdo de mensagens ou payloads sensíveis.
-- Integrações Teams/Graph devem aplicar autenticação e autorização no servidor, com privilégio mínimo.
-- Ações externas com efeito devem validar parâmetros e exigir confirmação quando apropriado.
+`code-reviewer` e `orchestrator` têm edição negada. Os demais agentes seguem as permissões individuais definidas em `.opencode/agents/`; `test-engineer` pode editar. Preserve mudanças preexistentes. Não exponha segredos ou detalhes internos em logs e respostas. Confirme ações destrutivas conforme as regras do agente aplicável.
 
-## Limites e conclusão
+## Verificação
 
-- Cada comando delegado deve ter timeout apropriado e resultado/exit code reportado.
-- No máximo 5 tentativas para uma mesma validação; parar antes se a falha exigir decisão humana.
-- Gate local para mudanças de código: `npm run build` deve terminar com exit code 0.
-- Gate de Playground (`/runtime`, `/diag`) é manual/interativo e só pode ser reportado como aprovado quando realmente verificado.
-- `npm test` atualmente é um placeholder que retorna erro; não o tratar como suíte funcional.
-- Se algum gate não for executado ou falhar, reportar `GOAL NOT REACHED` com motivo e evidência.
+Use somente scripts e ferramentas presentes no projeto. Para mudanças de código:
+
+- `npm run build` — compilação TypeScript.
+- `npm test` — executa `npm run build && node --test "tests/**/*.test.js"`.
+- Para fluxo do bot, use o Playground configurado pelo Agents Toolkit e valide `/runtime` e `/diag` quando disponível e relevante.
+
+Não exija Playground para tarefas que não alterem o fluxo do bot nem Playwright, que não está configurado no repositório. Registre checks executados, resultados e limitações. Um check passa somente com exit code 0. Em falhas, corrija a causa e repita os checks afetados; limite tentativas a cinco.
+
+Selecione os casos aplicáveis de `evals/evals.json` e registre os estados conforme `evals/README.md`. Informe o Harness Score e apresente separadamente as falhas e os checks não executados/bloqueados.
+
+## Conclusão
+
+Antes de concluir, confira o diff contra o escopo e os critérios. Relate alterações, checks realmente executados e seus resultados; distinga falhas, bloqueios e checks não executados. Não declare sucesso sem evidência.

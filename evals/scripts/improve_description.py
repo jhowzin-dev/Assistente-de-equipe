@@ -75,10 +75,10 @@ def main():
     ap.add_argument("--out", default=None, help="Output candidate path")
     args = ap.parse_args()
 
-    skill_dir = Path(__file__).parent.parent
-    skill_path = Path(args.skill) if args.skill else skill_dir / "SKILL.md"
-    results_path = Path(args.results) if args.results else skill_dir / "evals" / "results.json"
-    out_path = Path(args.out) if args.out else skill_dir / "evals" / "SKILL.candidate.md"
+    eval_dir = Path(__file__).parent.parent
+    skill_path = Path(args.skill) if args.skill else eval_dir / "SKILL.md"
+    results_path = Path(args.results) if args.results else eval_dir / "results.json"
+    out_path = Path(args.out) if args.out else eval_dir / "SKILL.candidate.md"
     before_path = results_path.parent / "results-before.json"
 
     parsed = parse_skill_md(skill_path)

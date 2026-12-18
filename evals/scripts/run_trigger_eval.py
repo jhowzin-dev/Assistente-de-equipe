@@ -58,9 +58,8 @@ def detect_trigger(events_output: str, skill_name: str) -> bool:
 
 
 def run_single_query(eval_id, query, should_trigger, skill_name, project_dir, timeout):
+    # opencode v2 removed `run --dir`; the project is selected by cwd.
     cmd = [OPENCODE, "run", query, "--format", "json"]
-    if project_dir:
-        cmd.extend(["--dir", project_dir])
     started = time.time()
     try:
         result = subprocess.run(
@@ -98,14 +97,14 @@ def main():
     ap.add_argument("--parallel", type=int, default=2)
     args = ap.parse_args()
 
-    skill_dir = Path(__file__).parent.parent
-    queries_path = Path(args.queries) if args.queries else skill_dir / "evals" / "trigger_evals.json"
+    eval_dir = Path(__file__).parent.parent
+    queries_path = Path(args.queries) if args.queries else eval_dir / "trigger_evals.json"
     data = json.loads(queries_path.read_text(encoding="utf-8"))
     cases = data if isinstance(data, list) else data.get("trigger_evals", data.get("evals", []))
     skill_name = data.get("skill_name") if isinstance(data, dict) else None
     if not skill_name:
         from utils import parse_skill_md
-        skill_name = parse_skill_md(skill_dir / "SKILL.md")["frontmatter"].get("name", "impeccable-harness")
+        skill_name = parse_skill_md(eval_dir / "SKILL.md")["frontmatter"].get("name", "impeccable-harness")
 
     print(f"Trigger eval: {len(cases)} queries (skill: {skill_name}, timeout {args.timeout}s)...")
     results = []
@@ -133,7 +132,7 @@ def main():
         "passed": passed,
         "total": total,
     }
-    save_json(summary, skill_dir / "evals" / "trigger_results.json")
+    save_json(summary, eval_dir / "trigger_results.json")
     print(f"\nTrigger rate: {passed}/{total} ({100 * passed // max(total, 1)}%)")
 
     # Review HTML for visual inspection.
@@ -159,8 +158,8 @@ def main():
         f'<p class="meta">{passed}/{total} passed ({100 * passed // max(total, 1)}%)</p>'
         + "\n".join(cards) + "</body></html>"
     )
-    (skill_dir / "evals" / "trigger_review.html").write_text(html_doc, encoding="utf-8")
-    print(f"Review: {skill_dir / 'evals' / 'trigger_review.html'}")
+    (eval_dir / "trigger_review.html").write_text(html_doc, encoding="utf-8")
+    print(f"Review: {eval_dir / 'trigger_review.html'}")
 
 
 if __name__ == "__main__":
